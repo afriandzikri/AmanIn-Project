@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'helpers.html' import icon, hidden with context %}
+{% from 'components.html' import heading, badge, empty with context %}
+{% block content %}
+{{ heading('Pengaturan', 'Atur target tabungan dan kelola tagihan rutin yang memengaruhi uang aman.') }}
+<div class="settings-grid">
+  <section class="surface settings-card">
+    <div class="section-icon">{{ icon('target') }}</div>
+    <h2>Target tabungan bulanan</h2>
+    <p>Berlaku mulai {{ month_name }} hingga ada target baru.</p>
+    <form method="post" action="{{ url_for('save_target') }}" class="stack-form">
+      {{ hidden() }}
+      <label for="target-amount">Target per bulan
+        <span class="input-prefix"><span>Rp</span><input type="text" name="amount" id="target-amount" inputmode="numeric" data-money data-zero maxlength="19" value="{{ target|number }}" required></span>
+      </label>
+      <button type="submit" class="button button-primary">{{ icon('check') }} Simpan target</button>
+    </form>
+  </section>
+  <section class="surface settings-card">
+    <div class="section-icon cyan">{{ icon('receipt') }}</div>
+    <h2>Tambah tagihan rutin</h2>
+    <p>Cadangan tagihan mulai dihitung pada {{ month_name }}.</p>
+    <form method="post" action="{{ url_for('add_bill') }}" class="stack-form">
+      {{ hidden() }}
+      <div class="form-pair">
+        <label for="bill-name">Nama tagihan<input type="text" name="name" id="bill-name" maxlength="80" placeholder="Contoh: Internet" required></label>
+        <label for="bill-amount">Nominal per bulan
+          <span class="input-prefix"><span>Rp</span><input type="text" name="amount" id="bill-amount" inputmode="numeric" data-money maxlength="19" placeholder="0" required></span>
+        </label>
+      </div>
+      <button type="submit" class="button button-primary">{{ icon('plus') }} Tambah tagihan</button>
+    </form>
+  </section>
+</div>
+<section class="surface transactions-card bills-card">
+  <div class="panel-top"><div><h2>Tagihan {{ month_name }}</h2><p>Tandai dibayar untuk langsung mencatat pengeluarannya.</p></div></div>
+  {% if bills %}
+    <div class="bill-list">
+    {% for bill in bills %}
+      <div class="bill-row">
+        <span class="tile-icon violet">{{ icon('receipt') }}</span>
+        <div class="bill-name"><strong>{{ bill.name }}</strong><span>{{ bill.amount|rupiah }} / bulan</span></div>
+        <div class="bill-status">{{ badge('Dibayar', 'mint') if bill.transaction_id else badge('Belum dibayar', 'orange') }}</div>
+        <div class="bill-actions">
+          {% if not bill.transaction_id and month <= current_month %}
+          <form method="post" action="{{ url_for('pay_bill', bill_id=bill.id) }}">
+            {{ hidden() }}<button class="button button-subtle" type="submit">{{ icon('check') }} Catat pembayaran</button>
+          </form>
+          {% endif %}
+          {% if not bill.end_month or bill.end_month > month %}
+          <form method="post" action="{{ url_for('stop_bill', bill_id=bill.id) }}" data-confirm data-title="Hentikan tagihan rutin?" data-description="Cadangan tagihan dihentikan mulai {{ month_name }}. Pembayaran yang sudah dicatat tetap ada di riwayat." data-action="Hentikan tagihan">
+            {{ hidden() }}<button class="icon-button delete-button" type="submit" aria-label="Hentikan tagihan {{ bill.name }}" title="Hentikan tagihan">{{ icon('close') }}</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+  {% else %}
+    {{ empty('receipt', 'Belum ada tagihan rutin', 'Tambahkan tagihan rutin jika ingin mencadangkan dananya.') }}
+  {% endif %}
+</section>
+{% endblock %}

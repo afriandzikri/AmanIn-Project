@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'helpers.html' import icon, hidden with context %}
+{% from 'components.html' import heading, plot with context %}
+{% block content %}
+{{ heading('Proyeksi 12 bulan', 'Lihat perkiraan saldo dan uji dampak perubahan anggaran bulanan.') }}
+<section class="metric-grid forecast-metrics" aria-label="Rata-rata arus kas historis">
+  {% for title, amount, glyph, tone in [('Rata-rata pendapatan', forecast.income, 'up', 'mint'), ('Rata-rata pengeluaran', forecast.spending, 'down', 'pink'), ('Rata-rata surplus / defisit', forecast.surplus, 'trend', 'violet')] %}
+  <article class="surface metric">
+    <div class="metric-content"><span>{{ title }}</span><strong>{{ amount|rupiah }}</strong></div>
+    <span class="tile-icon {{ tone }}">{{ icon(glyph) }}</span>
+  </article>
+  {% endfor %}
+</section>
+<div class="forecast-grid">
+  <section class="surface chart-card forecast-card">
+    <div class="panel-top"><div><h2>Proyeksi saldo</h2><p>Akumulasi 12 bulan mulai bulan depan</p></div><span class="period-tag">12 bulan</span></div>
+    <div class="chart-key"><span><i class="legend-dot purple"></i>Proyeksi dasar</span><span><i class="legend-dot lime"></i>Skenario</span></div>
+    {{ plot('forecast-chart', forecast_chart, 'Saldo proyeksi dasar dan skenario', 'forecast-chart') }}
+    <div class="forecast-totals" aria-live="polite">
+      <div><span>Saldo awal tercatat</span><strong>{{ forecast.opening|rupiah }}</strong></div>
+      <div><span>Saldo akhir skenario</span><strong id="scenario-end">{{ forecast.scenario[-1]|rupiah }}</strong></div>
+      <div><span>Selisih dari proyeksi dasar</span><strong id="scenario-delta">Rp 0</strong></div>
+    </div>
+  </section>
+  <section class="surface settings-card simulation-card">
+    <div class="section-icon cyan">{{ icon('sliders') }}</div>
+    <h2>Simulasi skenario</h2>
+    <p>Ubah asumsi bulanan untuk melihat dampaknya pada saldo akhir.</p>
+    <form class="stack-form" data-forecast action="{{ url_for('forecast_api') }}">
+      <label for="change" class="range-label"><span>Perubahan pengeluaran</span><output id="change-output" for="change">0%</output></label>
+      <input type="range" name="change" id="change" min="-100" max="100" step="1" value="0">
+      <div class="range-caption"><span>−100%</span><span>0%</span><span>+100%</span></div>
+      <label for="extra">Tambahan pendapatan per bulan
+        <span class="input-prefix"><span>Rp</span><input type="text" name="extra" id="extra" inputmode="numeric" data-money data-zero maxlength="19" value="0"></span>
+      </label>
+      <div class="scenario-surplus"><span>Surplus / defisit skenario per bulan</span><strong id="scenario-surplus">{{ forecast.surplus|rupiah }}</strong></div>
+      <p id="scenario-error" class="field-error" role="alert" hidden></p>
+      <button class="button button-subtle reset-button" type="reset">Atur ulang skenario</button>
+    </form>
+  </section>
+</div>
+<aside class="surface forecast-note">
+  {{ icon('info') }}
+  <p>{% if forecast.used_partial %}Belum ada bulan selesai. Rata-rata sementara memakai transaksi bulan berjalan.{% elif forecast.has_history %}Rata-rata memakai {{ forecast.history_count }} bulan selesai, termasuk bulan kosong di dalam rentang riwayat.{% else %}Belum ada riwayat. Proyeksi dasar dimulai dari Rp 0 dan simulasi tetap dapat dicoba.{% endif %} Saldo awal adalah selisih pendapatan dan pengeluaran yang tercatat. Target tabungan tidak mengurangi saldo karena dananya tetap tersimpan.</p>
+</aside>
+{% endblock %}

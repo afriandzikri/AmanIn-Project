@@ -1,0 +1,119 @@
+{% from 'helpers.html' import icon, hidden with context %}
+{% macro heading(title, subtitle) -%}
+<div class="page-heading">
+  <h1>{{ title }}</h1>
+  <p>{{ subtitle }}</p>
+</div>
+{%- endmacro %}
+
+{% macro badge(label, tone) -%}
+<span class="badge {{ tone }}"><span></span>{{ label }}</span>
+{%- endmacro %}
+
+{% macro empty(glyph, title, detail) -%}
+<div class="empty">
+  <span class="tile-icon muted">{{ icon(glyph) }}</span>
+  <strong>{{ title }}</strong>
+  <p>{{ detail }}</p>
+</div>
+{%- endmacro %}
+
+{% macro plot(id, figure, label, class_name='') -%}
+<div id="{{ id }}" class="plot {{ class_name }}" role="group" aria-label="{{ label }}" data-plot="{{ id }}-data"></div>
+<script type="application/json" id="{{ id }}-data">{{ figure|tojson }}</script>
+{%- endmacro %}
+
+{% macro metrics(summary) -%}
+<section class="metric-grid" aria-label="Rincian arus kas">
+  {% for title, amount, glyph, tone, summary_text in [
+    ('Pendapatan', summary.income, 'up', 'mint', 'Total pemasukan periode ini'),
+    ('Pengeluaran', summary.spending, 'down', 'pink', 'Total pengeluaran periode ini'),
+    ('Target tabungan', summary.target, 'target', 'violet', 'Dana yang disisihkan')
+  ] %}
+  <article class="surface metric">
+    <div class="metric-content"><span>{{ title }}</span><strong>{{ amount|rupiah }}</strong><small>{{ summary_text }}</small></div>
+    <span class="tile-icon {{ tone }}">{{ icon(glyph) }}</span>
+  </article>
+  {% endfor %}
+</section>
+{%- endmacro %}
+
+{% macro chart_pair() -%}
+<div class="chart-grid">
+  <section class="surface chart-card comparison-card">
+    <div class="panel-top">
+      <div><h2>Arus kas bulanan</h2><p>Perbandingan pendapatan dan pengeluaran</p></div>
+      <span class="period-tag">6 bulan</span>
+    </div>
+    {% if month_chart %}
+    <div class="chart-key"><span><i class="legend-dot lime"></i>Pendapatan</span><span><i class="legend-dot purple"></i>Pengeluaran</span></div>
+    {{ plot('monthly-chart', month_chart, 'Perbandingan pendapatan dan pengeluaran 6 bulan', 'month-chart') }}
+    {% else %}
+    {{ empty('chart', 'Belum ada arus kas', 'Transaksi akan muncul di grafik untuk enam bulan hingga periode terpilih.') }}
+    {% endif %}
+  </section>
+  <section class="surface chart-card categories-card">
+    <div class="panel-top"><div><h2>Pengeluaran per kategori</h2><p>{{ month_name }}</p></div></div>
+    {% if donut_chart %}
+    <div class="donut-wrap">
+      {{ plot('donut-chart', donut_chart, 'Proporsi pengeluaran per kategori', 'donut-chart') }}
+      <div class="donut-center"><span>Total</span><strong>{{ summary.spending|rupiah }}</strong></div>
+    </div>
+    <ul class="category-key">
+      {% for name, amount, color, percent in legend %}
+      <li title="{{ amount|rupiah }}"><i class="legend-dot" style="--dot:{{ color }}"></i><span>{{ name }}</span><strong>{{ percent }}%</strong></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    {{ empty('receipt', 'Belum ada pengeluaran', 'Proporsi kategori muncul setelah pengeluaran dicatat.') }}
+    {% endif %}
+  </section>
+</div>
+{%- endmacro %}
+
+{% macro daily_card() -%}
+<section class="surface chart-card daily-card">
+  <div class="panel-top">
+    <div><h2>Tren pengeluaran harian</h2><p>Pengeluaran kumulatif dari awal hingga akhir {{ month_name }}</p></div>
+  </div>
+  {% if daily_chart %}
+  {{ plot('daily-chart', daily_chart, 'Akumulasi pengeluaran per tanggal', 'daily-chart') }}
+  {% else %}
+  {{ empty('chart', 'Belum ada tren pengeluaran', 'Catat pengeluaran pada periode ini untuk melihat trennya.') }}
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{% macro transaction_table(rows, editable=false) -%}
+{% if rows %}
+<div class="table-scroll">
+<table class="transaction-table">
+  <thead><tr><th scope="col">Transaksi</th><th scope="col" class="table-date">Tanggal</th><th scope="col" class="table-type">Tipe</th><th scope="col" class="amount-cell">Nominal</th>{% if editable %}<th scope="col" class="actions-cell">Aksi</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    {% set glyph, tone = category_style.get(row.category, ('dots', 'muted')) %}
+    <tr>
+      <td><div class="transaction-name"><span class="tile-icon {{ tone }}">{{ icon(glyph) }}</span><div><strong>{{ row.category }}</strong>{% if row.note %}<span class="transaction-note">{{ row.note }}</span>{% endif %}<span class="mobile-date">{{ row.date|id_date }}</span></div></div></td>
+      <td class="table-date">{{ row.date|id_date }}</td>
+      <td class="table-type"><span class="type-label {{ 'mint' if row.kind == 'Pendapatan' else 'pink' }}">{{ row.kind }}</span></td>
+      <td class="amount-cell"><strong class="{{ 'income-amount' if row.kind == 'Pendapatan' else '' }}">{{ '+' if row.kind == 'Pendapatan' else '−' }}{{ row.amount|rupiah }}</strong></td>
+      {% if editable %}
+      <td class="actions-cell">
+        <a class="icon-button" href="{{ url_for('transactions', month=month, type=filter_kind, category=filter_category, edit=row.id) }}" aria-label="Edit transaksi {{ row.category }}" title="Edit">{{ icon('edit') }}</a>
+        <form method="post" action="{{ url_for('delete_transaction', transaction_id=row.id) }}" data-confirm data-title="Hapus transaksi?" data-description="Transaksi ini akan dihapus dari riwayat dan ringkasan keuangan." data-action="Hapus transaksi">
+          {{ hidden() }}
+          <input type="hidden" name="filter_type" value="{{ filter_kind }}">
+          <input type="hidden" name="filter_category" value="{{ filter_category }}">
+          <button class="icon-button delete-button" type="submit" aria-label="Hapus transaksi {{ row.category }}" title="Hapus">{{ icon('delete') }}</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  {{ empty('receipt', 'Belum ada transaksi', 'Tambahkan transaksi atau pilih periode dan filter lain.') }}
+{% endif %}
+{%- endmacro %}

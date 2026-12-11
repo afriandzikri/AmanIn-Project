@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from 'components.html' import heading, metrics, chart_pair, daily_card with context %}
+{% block content %}
+{{ heading('Analisis bulanan', 'Telusuri pola pemasukan dan pengeluaran pada periode terpilih.') }}
+{{ metrics(summary) }}
+{{ chart_pair() }}
+{{ daily_card() }}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% from 'helpers.html' import icon, hidden with context %}
+{% from 'components.html' import heading, transaction_table with context %}
+{% block content %}
+{{ heading('Riwayat transaksi', 'Kelola pemasukan dan pengeluaran yang sudah dicatat.') }}
+<section class="surface transactions-card history-card">
+  <div class="panel-top">
+    <div><h2>Daftar transaksi</h2><p>{{ month_name }} · {{ selected|length }} transaksi</p></div>
+    <details class="export-control">
+      <summary class="button button-subtle">{{ icon('download') }} Ekspor {{ icon('chevron') }}</summary>
+      <div class="export-menu">
+        <a href="{{ url_for('export_transactions', fmt='csv', month=month, type=filter_kind, category=filter_category) }}">Unduh CSV</a>
+        <a href="{{ url_for('export_transactions', fmt='xlsx', month=month, type=filter_kind, category=filter_category) }}">Unduh Excel</a>
+      </div>
+    </details>
+  </div>
+  <form class="filter-form" method="get" action="{{ url_for('transactions') }}" data-filter-form>
+    <input type="hidden" name="month" value="{{ month }}">
+    <label for="filter-type">Tipe
+      <select name="type" id="filter-type"><option value="">Semua tipe</option>
+        {% for value in transaction_categories %}<option value="{{ value }}"{% if filter_kind == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label for="filter-category">Kategori
+      <select name="category" id="filter-category"><option value="">Semua kategori</option>
+        {% for value in filter_categories %}<option value="{{ value }}"{% if filter_category == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="button button-subtle" type="submit">{{ icon('sliders') }} Terapkan</button>
+    {% if filter_kind or filter_category %}<a class="text-link" href="{{ url_for('transactions', month=month) }}">Reset</a>{% endif %}
+  </form>
+  {{ transaction_table(selected, true) }}
+</section>
+{% endblock %}

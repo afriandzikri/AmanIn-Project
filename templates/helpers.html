@@ -1,0 +1,7 @@
+{% macro icon(key, extra='') -%}
+<i class="ph ph-{{ icons.get(key, key) }} {{ extra }}" aria-hidden="true"></i>
+{%- endmacro %}
+{% macro hidden() -%}
+<input name="csrf" value="{{ csrf }}" type="hidden">
+<input name="month" value="{{ month }}" type="hidden">
+{%- endmacro %}

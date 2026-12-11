@@ -1,0 +1,94 @@
+{% from 'helpers.html' import icon, hidden with context %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0d17">
+  <title>{{ pages[page][0] }} · AmanIn</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url_for('static', filename='icons.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  {% if page in ('dashboard', 'analysis', 'forecast') %}<script defer src="{{ url_for('plotly_js') }}"></script>{% endif %}
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Lewati ke konten</a>
+  <button class="nav-backdrop" type="button" aria-label="Tutup menu" data-nav-close></button>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('dashboard', month=month) }}" aria-label="AmanIn · Ringkasan">
+      <span class="brand-mark">{{ icon('activity') }}</span>
+      <span>Aman<span class="brand-accent">In</span></span>
+    </a>
+    <div class="nav-stack">
+      <div class="nav-label">MENU UTAMA</div>
+      <nav aria-label="Menu utama">
+        {% for endpoint, (label, nav_icon) in pages.items() %}
+        <a class="nav-item{% if endpoint == page %} is-current{% endif %}" href="{{ url_for(endpoint, month=month) }}"{% if endpoint == page %} aria-current="page"{% endif %}>
+          {{ icon(nav_icon) }}<span>{{ label }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="mode-card">
+        <div class="mode-top"><span class="mode-dot{% if is_demo %} demo{% endif %}"></span>{{ 'Mode demo' if is_demo else 'Data pribadi' }}</div>
+        <p>{{ 'Jelajahi dengan data contoh.' if is_demo else 'Tersimpan di SQLite.' }}</p>
+        <form method="post" action="{{ url_for('toggle_mode') }}">
+          {{ hidden() }}
+          <button type="submit" class="mode-button">{{ 'Pakai data saya' if is_demo else 'Lihat demo' }} {{ icon('arrow-right') }}</button>
+        </form>
+      </div>
+      {% if download_available %}<a class="source-link" href="{{ url_for('download') }}">{{ icon('download') }} Unduh aplikasi</a>{% endif %}
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="breadcrumbs">
+          <button class="icon-button mobile-menu" type="button" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false" data-nav-open>{{ icon('menu') }}</button>
+          <span class="crumb-root">Keuangan pribadi</span><span class="crumb-slash">/</span><span>{{ pages[page][0] }}</span>
+        </div>
+        <div class="header-actions">
+          {% if page != 'forecast' %}
+          <details class="period-control">
+            <summary class="button button-subtle period-button" aria-label="Pilih periode, {{ month_name }}">{{ icon('calendar') }} <span>{{ month_name }}</span> {{ icon('chevron', 'period-caret') }}</summary>
+            <form class="period-popover" action="{{ url_for(page) }}" method="get" data-period-form>
+              <div class="form-pair">
+                <label>Bulan<select name="period-month">
+                  {% for label in months %}<option value="{{ '%02d'|format(loop.index) }}"{% if month[5:]|int == loop.index %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select></label>
+                <label>Tahun<select name="period-year">
+                  {% for year in years %}<option value="{{ year }}"{% if month[:4]|int == year %} selected{% endif %}>{{ year }}</option>{% endfor %}
+                </select></label>
+              </div>
+              <input type="hidden" name="month" value="{{ month }}">
+              {% if filter_kind %}<input type="hidden" name="type" value="{{ filter_kind }}">{% endif %}
+              {% if filter_category %}<input type="hidden" name="category" value="{{ filter_category }}">{% endif %}
+              <button class="button button-primary" type="submit">Terapkan periode</button>
+            </form>
+          </details>
+          {% endif %}
+          <a href="{{ url_for(page, month=month, add=1) }}" class="button button-primary add-button" data-add aria-label="Tambah transaksi">{{ icon('plus') }}<span>Tambah transaksi</span></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="main">
+      {% for level, message in get_flashed_messages(with_categories=true) %}
+      <div class="notice {{ level }}" role="{{ 'alert' if level == 'error' else 'status' }}">
+        {{ icon('warning' if level == 'error' else 'check') }} <span>{{ message }}</span>
+        <button class="icon-button" type="button" aria-label="Tutup pesan" data-dismiss>{{ icon('close') }}</button>
+      </div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% include 'dialog.html' %}
+  <dialog class="dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-heading">
+    <div class="dialog-heading"><h2 id="confirm-heading"></h2><button class="icon-button" type="button" data-dialog-close aria-label="Tutup">{{ icon('close') }}</button></div>
+    <p id="confirm-description"></p>
+    <div class="dialog-actions"><button class="button button-subtle" type="button" data-dialog-close>Batal</button><button class="button button-danger" type="button" data-confirm-submit>Lanjutkan</button></div>
+  </dialog>
+  <script type="application/json" id="transaction-categories">{{ transaction_categories|tojson }}</script>
+</body>
+</html>

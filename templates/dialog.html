@@ -1,0 +1,43 @@
+{% from 'helpers.html' import icon, hidden with context %}
+<dialog class="dialog transaction-dialog" id="transaction-dialog" aria-labelledby="transaction-heading"
+ data-start="{{ '1' if edit or open_add else '0' }}"
+ data-create-url="{{ url_for('save_transaction') }}" data-today="{{ today }}">
+  <div class="dialog-heading">
+    <div><h2 id="transaction-heading">{{ 'Edit transaksi' if edit else 'Tambah transaksi' }}</h2>
+    <p>Catat pendapatan atau pengeluaran harian.</p></div>
+    <button class="icon-button" type="button" data-dialog-close aria-label="Tutup">{{ icon('close') }}</button>
+  </div>
+  <form method="post" action="{{ url_for('save_transaction', transaction_id=edit.id) if edit else url_for('save_transaction') }}">
+    {{ hidden() }}
+    <input type="hidden" name="page" value="{{ page }}">
+    {% if page == 'transactions' %}
+    <input type="hidden" name="filter_type" value="{{ filter_kind }}">
+    <input type="hidden" name="filter_category" value="{{ filter_category }}">
+    {% endif %}
+    <div class="form-pair">
+      <label for="transaction-date">Tanggal
+        <input type="date" name="date" id="transaction-date" value="{{ edit.date if edit else today }}" min="1900-01-01" max="{{ today }}" required>
+      </label>
+      <label for="transaction-kind">Tipe
+        <select name="kind" id="transaction-kind">
+          {% for key in transaction_categories %}<option value="{{ key }}"{% if (edit and edit.kind == key) or (not edit and key == 'Pengeluaran') %} selected{% endif %}>{{ key }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label for="transaction-category">Kategori
+      <select name="category" id="transaction-category">
+        {% for name in transaction_categories[edit.kind if edit else 'Pengeluaran'] %}<option value="{{ name }}"{% if edit and edit.category == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label for="transaction-amount">Nominal
+      <span class="input-prefix"><span>Rp</span><input type="text" name="amount" id="transaction-amount" inputmode="numeric" placeholder="0" maxlength="19" data-money required value="{{ edit.amount|number if edit else '' }}"></span>
+    </label>
+    <label for="transaction-note">Catatan <small>Opsional</small>
+      <textarea name="note" id="transaction-note" maxlength="240" rows="2" placeholder="Contoh: belanja kebutuhan rumah">{{ edit.note if edit else '' }}</textarea>
+    </label>
+    <div class="dialog-actions">
+      <button class="button button-subtle" type="button" data-dialog-close>Batal</button>
+      <button class="button button-primary" type="submit">{{ icon('check') }} <span data-transaction-submit>{{ 'Simpan perubahan' if edit else 'Simpan transaksi' }}</span></button>
+    </div>
+  </form>
+</dialog>

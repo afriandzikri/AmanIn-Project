@@ -1,0 +1,119 @@
+@font-face{font-family:Phosphor;src:url("icons.woff2") format("woff2");font-display:block}
+.ph{display:inline-block;font:normal 1em/1 Phosphor;text-rendering:auto;-webkit-font-smoothing:antialiased}
+.ph-wave-sine:before {
+  content: "\ea9a";
+}
+.ph-wallet:before {
+  content: "\e68a";
+}
+.ph-shield-check:before {
+  content: "\e40c";
+}
+.ph-plus:before {
+  content: "\e3d4";
+}
+.ph-calendar-blank:before {
+  content: "\e10a";
+}
+.ph-caret-down:before {
+  content: "\e136";
+}
+.ph-arrow-up-right:before {
+  content: "\e092";
+}
+.ph-arrow-down-left:before {
+  content: "\e040";
+}
+.ph-target:before {
+  content: "\e47c";
+}
+.ph-gauge:before {
+  content: "\e628";
+}
+.ph-clock:before {
+  content: "\e19a";
+}
+.ph-fork-knife:before {
+  content: "\e262";
+}
+.ph-car:before {
+  content: "\e112";
+}
+.ph-receipt:before {
+  content: "\e3ec";
+}
+.ph-shopping-bag:before {
+  content: "\e416";
+}
+.ph-sparkle:before {
+  content: "\e6a2";
+}
+.ph-heart:before {
+  content: "\e2a8";
+}
+.ph-book-open:before {
+  content: "\e0e6";
+}
+.ph-dots-three:before {
+  content: "\e1fe";
+}
+.ph-briefcase:before {
+  content: "\e0ee";
+}
+.ph-trend-up:before {
+  content: "\e4ae";
+}
+.ph-gift:before {
+  content: "\e276";
+}
+.ph-pencil-simple:before {
+  content: "\e3b4";
+}
+.ph-trash:before {
+  content: "\e4a6";
+}
+.ph-download-simple:before {
+  content: "\e20c";
+}
+.ph-x:before {
+  content: "\e4f6";
+}
+.ph-list:before {
+  content: "\e2f0";
+}
+.ph-check:before {
+  content: "\e182";
+}
+.ph-info:before {
+  content: "\e2ce";
+}
+.ph-sliders-horizontal:before {
+  content: "\e434";
+}
+.ph-flask:before {
+  content: "\e79e";
+}
+.ph-database:before {
+  content: "\e1de";
+}
+.ph-arrow-right:before {
+  content: "\e06c";
+}
+.ph-warning-circle:before {
+  content: "\e4e2";
+}
+.ph-chart-line-up:before {
+  content: "\e156";
+}
+.ph-squares-four:before {
+  content: "\e464";
+}
+.ph-arrows-left-right:before {
+  content: "\e0a0";
+}
+.ph-chart-bar:before {
+  content: "\e150";
+}
+.ph-gear-six:before {
+  content: "\e272";
+}

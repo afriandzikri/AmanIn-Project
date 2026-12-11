@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'helpers.html' import icon, hidden with context %}
+{% from 'components.html' import heading, badge, metrics, chart_pair, daily_card, transaction_table with context %}
+{% block content %}
+{{ heading('Ringkasan keuangan', 'Pantau arus kas dan ketahui berapa yang aman untuk dibelanjakan.') }}
+<div class="hero-grid">
+  <section class="hero">
+    <div class="hero-art"></div>
+    <div class="hero-content">
+      <div class="hero-label">{{ icon('shield') }} UANG AMAN TERSISA</div>
+      <div class="hero-amount">{{ summary.safe|rupiah }}</div>
+      <div class="hero-status">{{ badge(summary.status, summary.tone) }} <span>{{ 'Cadangan tagihan ' ~ (summary.reserve|rupiah) if summary.reserve else 'Setelah target tabungan & pengeluaran' }}</span></div>
+      <details class="safe-details">
+        <summary>Rincian perhitungan {{ icon('chevron') }}</summary>
+        <div>
+          <p>Pendapatan <b>{{ summary.income|rupiah }}</b></p>
+          <p>− Target tabungan <b>{{ summary.target|rupiah }}</b></p>
+          <p>− Pengeluaran tercatat <b>{{ summary.spending|rupiah }}</b></p>
+          {% if summary.reserve %}<p>Sisa sebelum cadangan <b>{{ summary.base|rupiah }}</b></p>{% endif %}
+          <p>− Cadangan tagihan belum dibayar <b>{{ summary.reserve|rupiah }}</b></p>
+          <p>Uang aman tersisa <b>{{ summary.safe|rupiah }}</b></p>
+          <small>Menipis jika uang aman tersisa antara nol dan 10% dari pendapatan.</small>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section class="surface daily-limit">
+    <div class="limit-top">
+      <span class="tile-icon cyan">{{ icon('gauge') }}</span>
+      <span class="limit-title">Batas harian aman</span>
+    </div>
+    <div class="limit-amount">{{ summary.daily|rupiah if summary.daily is not none else '—' }}{% if summary.remaining %}<small>/ hari</small>{% endif %}</div>
+    <div class="day-scale" aria-hidden="true">
+      {% for day in range(summary.days) %}<span class="{{ 'elapsed' if day < summary.elapsed else 'remaining' }}"></span>{% endfor %}
+    </div>
+    <p class="day-caption"><strong>{{ summary.remaining }} hari tersisa</strong><span>dari {{ summary.days }} hari</span></p>
+  </section>
+</div>
+{{ metrics(summary) }}
+{{ chart_pair() }}
+{{ daily_card() }}
+<section class="surface transactions-card">
+  <div class="panel-top">
+    <div><h2>Transaksi terbaru</h2><p>{{ month_name }}</p></div>
+    <a class="text-link" href="{{ url_for('transactions', month=month) }}">Lihat semua {{ icon('arrow-right') }}</a>
+  </div>
+  {{ transaction_table(selected[:5]) }}
+</section>
+{% endblock %}
